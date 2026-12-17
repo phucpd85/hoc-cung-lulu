@@ -54,13 +54,13 @@ export const LESSONS = [
     { t: 'try', title: 'Tự làm tầng giữa', base: Z, setup: "F' U' F U R U R' U'", goal: 'layer2', hint: "U R U' R' U' F' U F", gen: ['U', "U'", "U R U' R' U' F' U F", "U' L' U L U F U' F'"] },
   ] },
   { id: 'buoc-4', icon: '✳️', title: 'Bước 4: Dấu cộng vàng', blocks: [
-    { t: 'text', html: 'Nhìn mặt vàng ở trên (chỉ xét các <b>cạnh</b>, không xét góc). Có 3 hình: <b>chấm</b> ·, <b>chữ L</b>, <b>đường thẳng</b>. Dùng công thức <b>F R U R\' U\' F\'</b>:<br>• Đường thẳng: để nằm <b>ngang</b> rồi làm 1 lần.<br>• Chữ L: để L ở góc <b>trên-trái</b> (phía sau và bên trái) rồi làm 2 lần.<br>• Chấm: làm 1 lần sẽ ra chữ L.' },
+    { t: 'text', html: 'Nhìn mặt vàng ở trên (chỉ xét các <b>cạnh</b>, không xét góc). Có 3 hình: <b>chấm</b> ·, <b>chữ L</b>, <b>đường thẳng</b>. Dùng công thức <b>F R U R\' U\' F\'</b>:<br>• Đường thẳng: để nằm <b>ngang</b> rồi làm 1 lần.<br>• Chữ L: để L ở góc <b>trên-trái</b> (phía sau và bên trái) rồi làm 2 lần.<br>• Chấm: làm 1 lần sẽ ra chữ L ở phía trước-phải, xoay <b>U2</b> cho L về phía sau-trái rồi làm thêm 2 lần.' },
     { t: 'demo', title: 'Đường thẳng ngang → dấu cộng', base: Z, setup: "F U R U' R' F'", alg: "F R U R' U' F'", notes: { 0: 'Đường thẳng vàng nằm ngang. Làm F R U R\' U\' F\'…', 6: 'Dấu cộng vàng!' } },
     { t: 'demo', title: 'Chữ L → dấu cộng (làm 2 lần)', base: Z, setup: "F U R U' R' F' F U R U' R' F'", alg: "F R U R' U' F' F R U R' U' F'", notes: { 0: 'Chữ L ở phía sau-trái. Làm công thức lần 1…', 6: '…được đường thẳng ngang. Làm lần 2…', 12: 'Dấu cộng vàng!' } },
     { t: 'try', title: 'Tự làm dấu cộng vàng', base: Z, setup: "F U R U' R' F' F U R U' R' F'", goal: 'ycross', hint: "F R U R' U' F' F R U R' U' F'", gen: ['U', "U'", "F R U R' U' F'"] },
   ] },
   { id: 'buoc-5', icon: '🔄', title: 'Bước 5: Khớp các cạnh vàng', blocks: [
-    { t: 'text', html: 'Xoay U để <b>càng nhiều cạnh</b> khớp màu với ô giữa bên cạnh càng tốt. Nếu 2 cạnh khớp nằm <b>cạnh nhau</b>: để chúng ở <b>sau</b> và <b>phải</b>, làm <b>R U R\' U R U2 R\'</b>. Nếu 2 cạnh khớp <b>đối diện</b>: làm công thức 1 lần rồi làm lại.' },
+    { t: 'text', html: 'Xoay U để <b>càng nhiều cạnh</b> khớp màu với ô giữa bên cạnh càng tốt. Nếu 2 cạnh khớp nằm <b>cạnh nhau</b>: để chúng ở <b>sau</b> và <b>phải</b>, làm <b>R U R\' U R U2 R\'</b> rồi xoay thêm <b>U</b> một lần. Nếu 2 cạnh khớp <b>đối diện</b>: làm công thức 1 lần rồi làm lại.' },
     { t: 'demo', title: 'Công thức R U R\' U R U2 R\'', base: Z, setup: "R U2 R' U' R U' R'", alg: "R U R' U R U2 R'", notes: { 0: 'Hai cạnh vàng đổi chỗ cho nhau…', 7: 'Cả 4 cạnh vàng khớp màu! (có thể cần xoay U thêm)' } },
     { t: 'try', title: 'Tự khớp các cạnh vàng', base: Z, setup: "R U2 R' U' R U' R'", goal: 'yedges', hint: "R U R' U R U2 R'", gen: ["R U R' U R U2 R'", 'U'] },
   ] },
