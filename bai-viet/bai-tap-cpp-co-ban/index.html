@@ -1,0 +1,229 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12 bài tập C++ cơ bản có lời giải cho người mới học</title><meta name="description" content="Bài tập C++ cơ bản có lời giải cho học sinh và người mới: nhập xuất, if else, vòng lặp, mảng, xâu, hàm. Có gợi ý từng bài và chạy thử ngay trên web."><link rel="canonical" href="https://phucpd85.github.io/hoc-cung-lulu/bai-viet/bai-tap-cpp-co-ban/">
+<meta property="og:type" content="article"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="12 bài tập C++ cơ bản có lời giải cho người mới học"><meta property="og:description" content="Bài tập C++ cơ bản có lời giải cho học sinh và người mới: nhập xuất, if else, vòng lặp, mảng, xâu, hàm. Có gợi ý từng bài và chạy thử ngay trên web."><meta property="og:url" content="https://phucpd85.github.io/hoc-cung-lulu/bai-viet/bai-tap-cpp-co-ban/">
+<meta property="og:image" content="https://phucpd85.github.io/hoc-cung-lulu/og/bai-tap-cpp-co-ban.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "12 bài tập C++ cơ bản có lời giải", "description": "Bài tập C++ cơ bản có lời giải cho học sinh và người mới: nhập xuất, if else, vòng lặp, mảng, xâu, hàm. Có gợi ý từng bài và chạy thử ngay trên web.", "inLanguage": "vi", "datePublished": "2026-12-17", "dateModified": "2026-12-17", "image": "https://phucpd85.github.io/hoc-cung-lulu/og/bai-tap-cpp-co-ban.jpg", "mainEntityOfPage": "https://phucpd85.github.io/hoc-cung-lulu/bai-viet/bai-tap-cpp-co-ban/", "author": {"@type": "Organization", "name": "Học cùng Lu lu", "url": "https://phucpd85.github.io/hoc-cung-lulu/"}}</script><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#fff8ec;color:#2b2b2b;line-height:1.65;font-size:17px}
+.top{background:#ffb84d;padding:12px 16px}.top a{color:#3a2500;font-weight:700;text-decoration:none}
+main{max-width:740px;margin:16px auto;background:#fff;border-radius:16px;padding:8px 22px 26px}h1{font-size:1.75em;line-height:1.25;margin:.5em 0 .3em}h2{font-size:1.35em;color:#a85200;margin:1.7em 0 .4em}h3{margin:1.4em 0 .3em}
+a{color:#a85200}.meta{color:#6b6b6b;font-size:.88em}figure{margin:14px 0;text-align:center}figure div{display:flex;gap:14px;justify-content:center}figure svg{width:100%;max-width:230px;min-width:0;flex:1 1 0;height:auto}.chess figure svg{max-width:330px}.f4 svg{max-width:120px!important}figcaption{font-size:.92em;color:#555;margin-top:6px}
+.alg{background:#fff1d6;border-radius:12px;padding:12px;text-align:center;font:700 1.3em ui-monospace,Menlo,Consolas,monospace}.warn{background:#fdeceb;border-radius:12px;padding:10px 14px}
+table{border-collapse:collapse;margin:10px 0;width:100%}th,td{border:1px solid #e6dcc8;padding:6px 10px;text-align:left;vertical-align:top}th{background:#fff6e5}.io td{width:50%}
+pre{background:#23272e;color:#f3f3f3;padding:12px 14px;border-radius:12px;overflow-x:auto;font:14.5px/1.5 ui-monospace,Menlo,Consolas,monospace}.io pre{background:none;color:inherit;padding:0;margin:0}:not(pre)>code{background:#f6efe2;padding:1px 5px;border-radius:5px}
+details{margin:8px 0;border:1px solid #e6dcc8;border-radius:12px;padding:8px 14px}summary{cursor:pointer;font-weight:700}
+.cta{display:block;background:#a85200;color:#fff;border-radius:14px;padding:14px 18px;text-decoration:none;margin:20px 0}.cta b{display:block;font-size:1.12em}.cta span{font-size:.92em}
+.more{max-width:740px;margin:0 auto 30px;padding:0 22px}footer{text-align:center;color:#6b6b6b;font-size:.85em;padding:0 16px 24px}</style></head>
+<body><div class="top"><a href="../../">🎓 Học cùng Lu lu</a></div><main class="cpp"><h1>12 bài tập C++ cơ bản có lời giải</h1><p>12 bài tập dưới đây đi từ bài đầu tiên của người mới tới thuật toán Euclid. Mỗi bài có đề, gợi ý, lời giải và kết quả chạy thật. Hãy thử tự làm trước, bí thì mở gợi ý, cuối cùng mới xem lời giải.</p>
+<p>Không cần cài gì cả: mở <a href="../../cpp/#/soi">trang Soi từng bước</a>, dán code vào, nhập dữ liệu rồi bấm chạy. Em sẽ thấy từng dòng lệnh làm thay đổi các biến ra sao.</p>
+<a class="cta" href="../../cpp/"><b>🤖 Học C++ từ đầu cùng Lu lu</b><span>Bài giảng ngắn, bài tập chấm tự động, chạy ngay trên trình duyệt</span></a>
+<h2 id="khung">Khung chương trình C++</h2><p>Bài nào cũng bắt đầu từ khung này. Lời giải viết vào giữa hai dấu ngoặc nhọn:</p>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    // viết lệnh ở đây
+    return 0;
+}</code></pre><h2>Nhập xuất và phép tính</h2><h3 id="bai-1">Bài 1. Tổng hai số</h3><p>Nhập hai số nguyên a và b. In ra tổng của chúng.</p>
+<table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>5 7</pre></td><td><pre>12</pre></td></tr></table>
+<details><summary>💡 Gợi ý</summary><p>Cần hai hộp (biến) kiểu <code>int</code> để đựng a và b. <code>cin</code> để nhập, <code>cout</code> để in.</p></details><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int a, b;
+    cin &gt;&gt; a &gt;&gt; b;
+    cout &lt;&lt; a + b &lt;&lt; endl;
+    return 0;
+}
+</code></pre></details><h3 id="bai-2">Bài 2. Đổi phút ra giờ và phút</h3><p>Nhập số phút. In ra số giờ và số phút còn lại. Ví dụ 135 phút là 2 giờ 15 phút.</p>
+<table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>135</pre></td><td><pre>2 gio 15 phut</pre></td></tr></table>
+<details><summary>💡 Gợi ý</summary><p>Phép <code>/</code> giữa hai số nguyên bỏ phần dư, còn <code>%</code> lấy phần dư.</p></details><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int phut;
+    cin &gt;&gt; phut;
+    cout &lt;&lt; phut / 60 &lt;&lt; &quot; gio &quot; &lt;&lt; phut % 60 &lt;&lt; &quot; phut&quot; &lt;&lt; endl;
+    return 0;
+}
+</code></pre></details><h2>Rẽ nhánh if else</h2><h3 id="bai-3">Bài 3. Số chẵn hay số lẻ</h3><p>Nhập số nguyên n. In <code>chan</code> nếu n chẵn, ngược lại in <code>le</code>.</p>
+<table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>7</pre></td><td><pre>le</pre></td></tr></table>
+<details><summary>💡 Gợi ý</summary><p>Số chẵn chia 2 dư 0. So sánh bằng phải dùng hai dấu bằng <code>==</code>.</p></details><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    if (n % 2 == 0) {
+        cout &lt;&lt; &quot;chan&quot; &lt;&lt; endl;
+    } else {
+        cout &lt;&lt; &quot;le&quot; &lt;&lt; endl;
+    }
+    return 0;
+}
+</code></pre></details><h3 id="bai-4">Bài 4. Số lớn nhất trong ba số</h3><p>Nhập ba số nguyên. In ra số lớn nhất.</p>
+<table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>4 9 6</pre></td><td><pre>9</pre></td></tr></table>
+<details><summary>💡 Gợi ý</summary><p>Cho số đầu tiên làm "nhà vô địch", rồi lần lượt để hai số còn lại thách đấu.</p></details><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int a, b, c;
+    cin &gt;&gt; a &gt;&gt; b &gt;&gt; c;
+    int lonNhat = a;
+    if (b &gt; lonNhat) lonNhat = b;
+    if (c &gt; lonNhat) lonNhat = c;
+    cout &lt;&lt; lonNhat &lt;&lt; endl;
+    return 0;
+}
+</code></pre></details><h2>Vòng lặp</h2><h3 id="bai-5">Bài 5. Tổng từ 1 đến n</h3><p>Nhập số nguyên dương n. Tính 1 + 2 + 3 + ... + n.</p>
+<table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>10</pre></td><td><pre>55</pre></td></tr></table>
+<details><summary>💡 Gợi ý</summary><p>Dùng một biến <code>tong</code> bắt đầu từ 0 và cộng dồn trong vòng lặp. Quên gán 0 là lỗi rất hay gặp!</p></details><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n, tong = 0;
+    cin &gt;&gt; n;
+    for (int i = 1; i &lt;= n; i++) {
+        tong += i;
+    }
+    cout &lt;&lt; tong &lt;&lt; endl;
+    return 0;
+}
+</code></pre></details><h3 id="bai-6">Bài 6. Bảng cửu chương</h3><p>Nhập n. In bảng nhân n, từ n x 1 đến n x 10.</p>
+<table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>7</pre></td><td><pre>7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+7 x 4 = 28
+7 x 5 = 35
+7 x 6 = 42
+7 x 7 = 49
+7 x 8 = 56
+7 x 9 = 63
+7 x 10 = 70</pre></td></tr></table>
+<details><summary>💡 Gợi ý</summary><p>Mỗi vòng lặp in một dòng. Phần chữ để trong ngoặc kép, phần số để ngoài.</p></details><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    for (int i = 1; i &lt;= 10; i++) {
+        cout &lt;&lt; n &lt;&lt; &quot; x &quot; &lt;&lt; i &lt;&lt; &quot; = &quot; &lt;&lt; n * i &lt;&lt; endl;
+    }
+    return 0;
+}
+</code></pre></details><h3 id="bai-7">Bài 7. Tổng các chữ số</h3><p>Nhập số nguyên dương n. In tổng các chữ số của n. Ví dụ 2026 có tổng 2 + 0 + 2 + 6 = 10.</p>
+<table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>2026</pre></td><td><pre>10</pre></td></tr></table>
+<details><summary>💡 Gợi ý</summary><p><code>n % 10</code> là chữ số cuối, <code>n / 10</code> là số sau khi bỏ chữ số cuối. Lặp tới khi n hết chữ số.</p></details><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n, tong = 0;
+    cin &gt;&gt; n;
+    while (n &gt; 0) {
+        tong += n % 10;
+        n /= 10;
+    }
+    cout &lt;&lt; tong &lt;&lt; endl;
+    return 0;
+}
+</code></pre></details><h3 id="bai-8">Bài 8. Kiểm tra số nguyên tố</h3><p>Nhập số nguyên n. In <code>co</code> nếu n là số nguyên tố, ngược lại in <code>khong</code>.</p>
+<table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>97</pre></td><td><pre>co</pre></td></tr></table>
+<details><summary>💡 Gợi ý</summary><p>Số nguyên tố lớn hơn 1 và chỉ chia hết cho 1 và chính nó. Chỉ cần thử các số i mà i × i không vượt quá n: nếu n = a × b thì ít nhất một trong hai thừa số không lớn hơn căn bậc hai của n.</p></details><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    bool nguyenTo = (n &gt;= 2);
+    for (int i = 2; i * i &lt;= n; i++) {
+        if (n % i == 0) {
+            nguyenTo = false;
+            break;
+        }
+    }
+    if (nguyenTo) cout &lt;&lt; &quot;co&quot; &lt;&lt; endl;
+    else cout &lt;&lt; &quot;khong&quot; &lt;&lt; endl;
+    return 0;
+}
+</code></pre></details><h2>Mảng và xâu</h2><h3 id="bai-9">Bài 9. Số lớn nhất trong dãy</h3><p>Nhập n (không quá 100), rồi nhập n số nguyên. In ra số lớn nhất.</p>
+<table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>5
+-3 -8 -1 -9 -4</pre></td><td><pre>-1</pre></td></tr></table>
+<details><summary>💡 Gợi ý</summary><p>Giống bài 4 nhưng có nhiều "người thách đấu" hơn. Bắt đầu từ <code>a[0]</code>, đừng bắt đầu từ 0, vì dãy có thể toàn số âm.</p></details><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n, a[100];
+    cin &gt;&gt; n;
+    for (int i = 0; i &lt; n; i++) cin &gt;&gt; a[i];
+    int lonNhat = a[0];
+    for (int i = 1; i &lt; n; i++) {
+        if (a[i] &gt; lonNhat) lonNhat = a[i];
+    }
+    cout &lt;&lt; lonNhat &lt;&lt; endl;
+    return 0;
+}
+</code></pre></details><h3 id="bai-10">Bài 10. Sắp xếp dãy tăng dần</h3><p>Nhập n (không quá 100), rồi nhập n số nguyên. In dãy theo thứ tự từ bé đến lớn.</p>
+<table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>5
+8 3 9 1 5</pre></td><td><pre>1 3 5 8 9</pre></td></tr></table>
+<details><summary>💡 Gợi ý</summary><p>Với mỗi vị trí i, so với mọi số đứng sau nó. Thấy số bé hơn thì đổi chỗ. Sau mỗi lượt, vị trí i đã có đúng số của mình.</p></details><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n, a[100];
+    cin &gt;&gt; n;
+    for (int i = 0; i &lt; n; i++) cin &gt;&gt; a[i];
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = i + 1; j &lt; n; j++) {
+            if (a[j] &lt; a[i]) {
+                int tam = a[i];
+                a[i] = a[j];
+                a[j] = tam;
+            }
+        }
+    }
+    for (int i = 0; i &lt; n; i++) cout &lt;&lt; a[i] &lt;&lt; &quot; &quot;;
+    cout &lt;&lt; endl;
+    return 0;
+}
+</code></pre></details><h3 id="bai-11">Bài 11. Đảo ngược một từ</h3><p>Nhập một từ không có khoảng trắng. In từ đó theo chiều ngược lại.</p>
+<table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>robot</pre></td><td><pre>tobor</pre></td></tr></table>
+<details><summary>💡 Gợi ý</summary><p>Chữ cái đầu ở vị trí 0, chữ cái cuối ở vị trí <code>s.size() - 1</code>. Cho vòng lặp chạy lùi.</p></details><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    string s;
+    cin &gt;&gt; s;
+    for (int i = s.size() - 1; i &gt;= 0; i--) {
+        cout &lt;&lt; s[i];
+    }
+    cout &lt;&lt; endl;
+    return 0;
+}
+</code></pre></details><h2>Hàm</h2><h3 id="bai-12">Bài 12. Ước chung lớn nhất</h3><p>Viết hàm <code>ucln</code> trả về ước chung lớn nhất của hai số nguyên dương. Nhập a, b và in kết quả.</p>
+<table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>48 36</pre></td><td><pre>12</pre></td></tr></table>
+<details><summary>💡 Gợi ý</summary><p>Thuật toán Euclid: thay (a, b) bằng (b, a % b) cho tới khi b bằng 0. Lúc đó a là đáp án.</p></details><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int ucln(int a, int b) {
+    while (b != 0) {
+        int du = a % b;
+        a = b;
+        b = du;
+    }
+    return a;
+}
+
+int main() {
+    int a, b;
+    cin &gt;&gt; a &gt;&gt; b;
+    cout &lt;&lt; ucln(a, b) &lt;&lt; endl;
+    return 0;
+}
+</code></pre></details><h2 id="loi">5 lỗi người mới hay gặp</h2>
+<ol><li><b>Thiếu dấu chấm phẩy</b> <code>;</code> cuối lệnh. Trình biên dịch thường báo lỗi ở dòng <em>ngay sau</em> chỗ thiếu.</li>
+<li><b>Nhầm <code>=</code> với <code>==</code>.</b> Một dấu là gán giá trị, hai dấu là so sánh.</li>
+<li><b>Quên cho biến tổng bằng 0</b> trước khi cộng dồn, kết quả sẽ là một số lạ.</li>
+<li><b>Đọc quá cuối mảng.</b> Mảng n phần tử có vị trí từ 0 tới n - 1, nên điều kiện vòng lặp là <code>i &lt; n</code>, không phải <code>i &lt;= n</code>.</li>
+<li><b>Chia hai số nguyên.</b> <code>7 / 2</code> ra 3, không phải 3.5. Muốn có phần lẻ thì viết <code>7.0 / 2</code>.</li></ol>
+<h2 id="tiep">Học gì tiếp theo?</h2><p>Làm thành thạo 12 bài này là em đã có nền để học xâu, mảng hai chiều, tìm kiếm nhị phân và các bài thi tin học trẻ. Web có bài giảng và bài tập chấm tự động cho những phần đó.</p>
+<a class="cta" href="../../cpp/"><b>🤖 Vào học cùng Lu lu</b><span>Miễn phí, không cần tài khoản</span></a></main>
+<div class="more"><h2>Bài viết khác</h2><ul><li><a href="../cach-giai-rubik-3x3/">🧊 Cách giải Rubik 3x3 cho người mới: 7 bước có hình</a></li><li><a href="../luat-co-vua-cho-tre-em/">♞ Luật cờ vua cho trẻ em: cách đi quân và chiếu hết</a></li></ul></div><footer>Học cùng Lu lu: web học miễn phí cho trẻ em</footer></body></html>
