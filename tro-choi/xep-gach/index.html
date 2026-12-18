@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Brick Tower – xếp tháp gạch</title>
+<meta name="description" content="Brick Tower: trò chơi xếp tháp gạch một chạm. Thả viên gạch đúng hàng núm để tháp cao mãi. Chơi miễn phí trên điện thoại và máy tính.">
+<link rel="canonical" href="https://phucpd85.github.io/hoc-cung-lulu/tro-choi/xep-gach/"><meta property="og:title" content="Xếp tháp gạch — trò chơi một chạm"><meta property="og:url" content="https://phucpd85.github.io/hoc-cung-lulu/tro-choi/xep-gach/"><meta property="og:image" content="https://phucpd85.github.io/hoc-cung-lulu/og/home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#7ec8f0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect y=%225%22 width=%2216%22 height=%2210%22 rx=%221%22 fill=%22%23d01012%22/%3E%3Crect x=%222%22 y=%222%22 width=%224%22 height=%223%22 fill=%22%23d01012%22/%3E%3Crect x=%2210%22 y=%222%22 width=%224%22 height=%223%22 fill=%22%23d01012%22/%3E%3C/svg%3E">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#7ec8f0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  canvas{display:block;width:100vw;height:100vh;height:100dvh}
+  #nojs{position:absolute;inset:0;padding:24px;font:18px system-ui,sans-serif}
+</style>
+</head>
+<body>
+<noscript><div id="nojs">Brick Tower là trò chơi xếp tháp gạch một chạm: viên gạch chạy qua lại, chạm màn hình để thả. Phần thò ra ngoài sẽ rơi mất; thả khớp hàng núm thì gạch giữ nguyên. Cần bật JavaScript để chơi.</div></noscript>
+<canvas id="c"></canvas>
+<script>
+'use strict';
+// ===== Brick Tower — game gốc, không dùng thư viện. Toạ độ thế giới tính bằng "núm" (stud), y tăng lên trên.
+const VI = (navigator.language || '').toLowerCase().startsWith('vi');
+const T = VI ? { title: 'XẾP THÁP GẠCH', tap: 'Chạm để thả gạch', start: 'Chạm để chơi', best: 'Kỷ lục', over: 'Đổ tháp rồi!', floors: 'tầng', again: 'Chạm để chơi lại', perfect: 'KHỚP!', grow: 'GẠCH DÀI THÊM!', newBest: 'KỶ LỤC MỚI!' }
+             : { title: 'BRICK TOWER', tap: 'Tap to drop the brick', start: 'Tap to play', best: 'Best', over: 'Tower down!', floors: 'floors', again: 'Tap to play again', perfect: 'PERFECT!', grow: 'BRICK GROWS!', newBest: 'NEW BEST!' };
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+const COLORS = ['#d01012', '#0055bf', '#f2cd37', '#237841', '#fe8a18', '#a0bcac', '#923978', '#ffffff', '#05131d', '#4b9f4a', '#36aebf', '#e4adc8'];
+const BH = 1.2;            // chiều cao 1 viên (đơn vị núm)
+const START_W = 6, MAX_W = 8;
+let W, H, dpr, S;          // S = số pixel mỗi núm
+let state = 'menu', bricks = [], cur, debris = [], parts = [], pops = [];
+let score = 0, combo = 0, best = +(localStorage.getItem('bt_best') || 0), camY = 0, shake = 0, t0 = performance.now(), newBest = false;
+const FIELD = 14;          // bề rộng sân (núm) — gạch chạy qua lại trong khoảng này
+
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  S = Math.min(W / (FIELD + 2), H / 22);
+}
+addEventListener('resize', resize); resize();
+
+// ---------- âm thanh: tự tổng hợp, không cần tệp
+let ac;
+function snd(f, d = 0.08, type = 'square', v = 0.06, slide = 0) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f, n); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, n + d);
+    g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(0.0001, n + d);
+    o.connect(g).connect(ac.destination); o.start(n); o.stop(n + d);
+  } catch (e) {}
+}
+
+// ---------- logic
+function newGame() {
+  bricks = [{ x: (FIELD - START_W) / 2, w: START_W, y: 0, c: '#237841', base: true }];
+  debris = []; parts = []; pops = []; score = 0; combo = 0; camY = 0; newBest = false;
+  spawn(); state = 'play';
+}
+function topB() { return bricks[bricks.length - 1]; }
+function spawn() {
+  const tp = topB(), level = bricks.length - 1;
+  const speed = Math.min(5 + level * 0.32, 17);              // núm/giây, tăng dần
+  const fromLeft = level % 2 === 0;
+  cur = { w: tp.w, x: fromLeft ? -tp.w : FIELD, y: tp.y + BH, dir: fromLeft ? 1 : -1, speed, c: COLORS[level % COLORS.length], fall: 0 };
+  if (level >= 30 && level % 5 === 0) cur.c = '#ffd700';     // viên vàng mỗi 5 tầng sau tầng 30
+}
+function drop() {
+  if (state !== 'play' || !cur || cur.dropping) return;
+  const tp = topB();
+  const sx = Math.round(cur.x);                              // khớp hàng núm gần nhất
+  const L = Math.max(sx, tp.x), R = Math.min(sx + cur.w, tp.x + tp.w);
+  if (R - L <= 0) {                                          // trượt hẳn → rơi, thua
+    debris.push({ x: cur.x, y: cur.y, w: cur.w, c: cur.c, vx: cur.dir * 2, vy: 0, a: 0, va: cur.dir * 2 });
+    cur = null; gameOver(); return;
+  }
+  const perfect = sx === tp.x;
+  if (!perfect) {                                            // phần thò ra rơi xuống
+    if (sx < L) debris.push({ x: sx, y: cur.y, w: L - sx, c: cur.c, vx: -1.5, vy: 0, a: 0, va: -2.5 });
+    if (sx + cur.w > R) debris.push({ x: R, y: cur.y, w: sx + cur.w - R, c: cur.c, vx: 1.5, vy: 0, a: 0, va: 2.5 });
+    pops = []; combo = 0; snd(220, 0.12, 'square', 0.05, 0.6);
+  } else {
+    combo++; snd(440 * Math.pow(1.122, Math.min(combo, 12)), 0.12, 'triangle', 0.09);
+    pops = pops.filter((p) => p.big && p.t < 0.3);
+    pops.push({ x: L + (R - L) / 2, y: cur.y + BH, txt: combo > 1 ? `${T.perfect} ×${combo}` : T.perfect, t: 0 });
+    burst(L + (R - L) / 2, cur.y + BH, cur.c, 10);
+  }
+  let nw = R - L, nx = L;
+  if (perfect && combo > 0 && combo % 4 === 0 && nw < MAX_W) {   // 4 lần khớp liên tiếp → dài thêm 1 núm
+    nw += 1; if (nx + nw > FIELD) nx -= 1;
+    pops.push({ x: nx + nw / 2, y: cur.y + BH * 2.2, txt: T.grow, t: 0, big: true }); snd(660, 0.25, 'sine', 0.08, 2);
+  }
+  bricks.push({ x: nx, w: nw, y: cur.y, c: cur.c, land: 1 });
+  score = bricks.length - 1; shake = perfect ? 0 : 0.25;
+  if (score > best) { best = score; newBest = true; localStorage.setItem('bt_best', best); }
+  spawn();
+}
+function gameOver() {
+  state = 'over'; shake = 0.6; snd(150, 0.5, 'sawtooth', 0.06, 0.3); overAt = performance.now();
+}
+let overAt = 0;
+function burst(x, y, c, n) { for (let i = 0; i < n; i++) parts.push({ x, y, vx: (Math.random() - .5) * 8, vy: Math.random() * 6 + 2, c, life: 1 }); }
+
+function update(dt) {
+  if (state === 'play' && cur) {
+    cur.x += cur.dir * cur.speed * dt;
+    if (cur.x > FIELD) { cur.x = FIELD; cur.dir = -1; } else if (cur.x < -cur.w) { cur.x = -cur.w; cur.dir = 1; }
+  }
+  for (const d of debris) { d.vy -= 30 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.a += d.va * dt; }
+  debris = debris.filter((d) => d.y > camY - 30);
+  for (const p of parts) { p.vy -= 20 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 1.5; }
+  parts = parts.filter((p) => p.life > 0);
+  for (const p of pops) p.t += dt; pops = pops.filter((p) => p.t < 1.2);
+  for (const b of bricks) if (b.land) b.land = Math.max(0, b.land - dt * 5);
+  // camera: giữ đỉnh tháp ở khoảng 60% chiều cao màn hình
+  const want = Math.max(0, topB().y - (H / S) * 0.45);
+  camY += (want - camY) * Math.min(1, dt * 4);
+  shake = Math.max(0, shake - dt);
+}
+
+// ---------- vẽ
+const ox = () => (W - FIELD * S) / 2;                          // lề trái sân
+const sxp = (x) => ox() + x * S;
+const syp = (y) => H - S * 2 - (y - camY) * S;                 // mặt đất cách đáy 2 núm
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = (v) => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))));
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
+}
+function drawBrick(x, y, w, c, sq = 0) {
+  // x,y: góc dưới trái (thế giới); sq: hiệu ứng nảy khi vừa đặt
+  const px = sxp(x), pw = w * S, ph = BH * S * (1 - sq * 0.12), py = syp(y) - ph;
+  const r = S * 0.12;
+  cx.fillStyle = c; roundRect(px, py, pw, ph, r); cx.fill();
+  cx.fillStyle = shade(c, 0.25); cx.fillRect(px + r, py + 1, pw - 2 * r, S * 0.12);          // viền sáng trên
+  cx.fillStyle = shade(c, -0.3); cx.fillRect(px + r, py + ph - S * 0.14, pw - 2 * r, S * 0.14); // viền tối dưới
+  cx.strokeStyle = shade(c, -0.45); cx.lineWidth = Math.max(1, S * 0.04); roundRect(px, py, pw, ph, r); cx.stroke();
+  // núm trên mặt: mỗi đơn vị một núm
+  const n = Math.round(w), sw = S * 0.58, sh = S * 0.24;
+  for (let i = 0; i < n; i++) {
+    const cxp = px + (i + 0.5) * S;
+    cx.fillStyle = shade(c, -0.25); cx.fillRect(cxp - sw / 2, py - sh, sw, sh);
+    cx.fillStyle = shade(c, 0.12); cx.fillRect(cxp - sw / 2, py - sh, sw * 0.55, sh);
+    cx.fillStyle = shade(c, 0.35); cx.beginPath(); cx.ellipse(cxp, py - sh, sw / 2, sh * 0.45, 0, 0, Math.PI * 2); cx.fill();
+  }
+}
+function roundRect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+
+function sky() {
+  // trời đổi màu theo độ cao: xanh → hoàng hôn → đêm sao
+  const h = camY / 60, k = Math.min(1, h);
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const topC = h < 0.5 ? mix([126, 200, 240], [255, 160, 120], h * 2) : mix([255, 160, 120], [16, 20, 50], Math.min(1, (h - 0.5) * 2));
+  const botC = h < 0.5 ? mix([200, 235, 255], [255, 210, 160], h * 2) : mix([255, 210, 160], [40, 40, 90], Math.min(1, (h - 0.5) * 2));
+  const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgb(${topC})`); g.addColorStop(1, `rgb(${botC})`);
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  if (k > 0.6) { cx.fillStyle = `rgba(255,255,255,${(k - 0.6) * 2})`; for (let i = 0; i < 60; i++) { const sx = (i * 97.3) % W, sy = (i * 53.7 + camY * 3) % H; cx.fillRect(sx, sy, 2, 2); } }
+  // mây trôi theo thị sai
+  cx.fillStyle = `rgba(255,255,255,${0.8 * (1 - k)})`;
+  for (let i = 0; i < 6; i++) {
+    const y = ((i * 9 + 4) - camY * 0.5) * S, yy = H - ((y % (H * 1.5)) + H * 1.5) % (H * 1.5);
+    const x = ((i * 173 + performance.now() / 80 * (i % 2 ? 1 : 0.6)) % (W + 200)) - 100;
+    cloud(x, yy, S * (1 + (i % 3) * 0.4));
+  }
+}
+function cloud(x, y, s) { cx.beginPath(); cx.arc(x, y, s * 1.2, 0, 7); cx.arc(x + s * 1.4, y - s * 0.4, s * 1.5, 0, 7); cx.arc(x + s * 3, y, s * 1.1, 0, 7); cx.fill(); }
+
+function text(t, x, y, size, color = '#fff', align = 'center', stroke = true) {
+  cx.font = `900 ${size}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`; cx.textAlign = align; cx.textBaseline = 'middle';
+  if (stroke) { cx.lineWidth = size * 0.18; cx.strokeStyle = 'rgba(0,0,0,.45)'; cx.lineJoin = 'round'; cx.strokeText(t, x, y); }
+  cx.fillStyle = color; cx.fillText(t, x, y);
+}
+
+function draw() {
+  cx.save();
+  if (shake > 0) cx.translate((Math.random() - .5) * shake * 16, (Math.random() - .5) * shake * 16);
+  sky();
+  // đất + tấm nền xanh
+  const gy = syp(0);
+  if (gy < H + 10) { cx.fillStyle = '#5a8f3c'; cx.fillRect(-20, gy, W + 40, H - gy + 20); cx.fillStyle = '#4b7a31'; cx.fillRect(-20, gy, W + 40, S * 0.25); }
+  for (const b of bricks) if (syp(b.y) > -S * 3 && syp(b.y) < H + S * 2) drawBrick(b.x, b.y, b.w, b.c, b.land || 0);
+  if (state === 'play' && cur) {
+    // bóng mờ chỉ chỗ gạch sẽ khớp
+    cx.globalAlpha = 0.18; drawBrick(Math.round(cur.x), cur.y, cur.w, '#ffffff'); cx.globalAlpha = 1;
+    drawBrick(cur.x, cur.y, cur.w, cur.c);
+  }
+  for (const d of debris) {
+    cx.save(); const cxp = sxp(d.x + d.w / 2), cyp = syp(d.y + BH / 2);
+    cx.translate(cxp, cyp); cx.rotate(d.a); cx.translate(-cxp, -cyp); drawBrick(d.x, d.y, d.w, d.c); cx.restore();
+  }
+  for (const p of parts) { cx.globalAlpha = Math.max(0, p.life); cx.fillStyle = p.c; cx.fillRect(sxp(p.x) - S * 0.12, syp(p.y) - S * 0.12, S * 0.24, S * 0.24); }
+  cx.globalAlpha = 1;
+  for (const p of pops) { cx.globalAlpha = 1 - p.t / 1.2; text(p.txt, sxp(p.x), syp(p.y) - p.t * S * 2, S * (p.big ? 0.9 : 0.75), p.big ? '#ffd700' : '#fff'); }
+  cx.globalAlpha = 1;
+  cx.restore();
+
+  // giao diện
+  const safeTop = 18;
+  if (state !== 'menu') {
+    text(String(score), W / 2, safeTop + S * 1.3, S * 2.2);
+    text(`${T.best}: ${best}`, W / 2, safeTop + S * 2.9, S * 0.6, '#fff');
+  }
+  if (state === 'menu') {
+    text(T.title, W / 2, H * 0.28, Math.min(S * 1.7, W / 9), '#ffd700');
+    if (best) text(`${T.best}: ${best} ${T.floors}`, W / 2, H * 0.28 + S * 1.8, S * 0.7);
+    { cx.globalAlpha = 0.55 + 0.45 * Math.sin(performance.now() / 260); text(T.start, W / 2, H * 0.62, S * 0.85); cx.globalAlpha = 1; }
+  }
+  if (state === 'play' && score === 0) text(T.tap, W / 2, H * 0.62, S * 0.7);
+  if (state === 'over') {
+    cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(0, H * 0.3, W, S * 6.5);
+    text(T.over, W / 2, H * 0.3 + S * 1.3, S * 1.2, '#ff6b6b');
+    text(`${score} ${T.floors}`, W / 2, H * 0.3 + S * 3, S * 1.3, '#fff');
+    if (newBest) text(T.newBest, W / 2, H * 0.3 + S * 4.5, S * 0.8, '#ffd700');
+    if (performance.now() - overAt > 700) text(T.again, W / 2, H * 0.3 + S * 5.7, S * 0.65);
+  }
+}
+
+// ---------- vòng lặp + điều khiển
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  update(dt); draw(); requestAnimationFrame(frame);
+}
+function press(e) {
+  if (e) e.preventDefault();
+  if (state === 'menu') { snd(523, 0.1, 'triangle', 0.08); newGame(); }
+  else if (state === 'play') drop();
+  else if (state === 'over' && performance.now() - overAt > 700) newGame();
+}
+cv.addEventListener('pointerdown', press);
+addEventListener('keydown', (e) => { if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowDown') { if (!e.repeat) press(e); } });
+// trang thử nghiệm tự động dùng: window.__bt
+window.__bt = { get state() { return state; }, get score() { return score; }, get cur() { return cur; }, top: topB, drop, newGame, press };
+bricks = [{ x: (FIELD - START_W) / 2, w: START_W, y: 0, c: '#237841', base: true }];
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
