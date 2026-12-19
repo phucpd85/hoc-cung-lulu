@@ -1,0 +1,170 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vòng lặp for trong C++ cho người mới: dễ hiểu, có ví dụ chạy thử</title><meta name="description" content="Vòng lặp for trong C++ giải thích dễ hiểu cho học sinh: ba phần của for, máy chạy từng vòng ra sao, đếm lùi, cộng dồn, lồng nhau, break, continue, lỗi hay gặp và bài tự luyện có lời giải."><link rel="canonical" href="https://phucpd85.github.io/hoc-cung-lulu/bai-viet/vong-lap-for-trong-cpp/">
+<meta property="og:type" content="article"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="Vòng lặp for trong C++ cho người mới: dễ hiểu, có ví dụ chạy thử"><meta property="og:description" content="Vòng lặp for trong C++ giải thích dễ hiểu cho học sinh: ba phần của for, máy chạy từng vòng ra sao, đếm lùi, cộng dồn, lồng nhau, break, continue, lỗi hay gặp và bài tự luyện có lời giải."><meta property="og:url" content="https://phucpd85.github.io/hoc-cung-lulu/bai-viet/vong-lap-for-trong-cpp/">
+<meta property="og:image" content="https://phucpd85.github.io/hoc-cung-lulu/og/vong-lap-for-trong-cpp.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔁</text></svg>">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Vòng lặp for trong C++ cho người mới", "description": "Vòng lặp for trong C++ giải thích dễ hiểu cho học sinh: ba phần của for, máy chạy từng vòng ra sao, đếm lùi, cộng dồn, lồng nhau, break, continue, lỗi hay gặp và bài tự luyện có lời giải.", "inLanguage": "vi", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "image": "https://phucpd85.github.io/hoc-cung-lulu/og/vong-lap-for-trong-cpp.jpg", "mainEntityOfPage": "https://phucpd85.github.io/hoc-cung-lulu/bai-viet/vong-lap-for-trong-cpp/", "author": {"@type": "Organization", "name": "Học cùng Lu lu", "url": "https://phucpd85.github.io/hoc-cung-lulu/"}}</script><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#fff8ec;color:#2b2b2b;line-height:1.65;font-size:17px}
+.top{background:#ffb84d;padding:12px 16px}.top a{color:#3a2500;font-weight:700;text-decoration:none}
+main{max-width:740px;margin:16px auto;background:#fff;border-radius:16px;padding:8px 22px 26px}h1{font-size:1.75em;line-height:1.25;margin:.5em 0 .3em}h2{font-size:1.35em;color:#a85200;margin:1.7em 0 .4em}h3{margin:1.4em 0 .3em}
+a{color:#a85200}.meta{color:#6b6b6b;font-size:.88em}figure{margin:14px 0;text-align:center}figure div{display:flex;gap:14px;justify-content:center}figure svg{width:100%;max-width:230px;min-width:0;flex:1 1 0;height:auto}.chess figure svg{max-width:330px}.f4 svg{max-width:120px!important}figcaption{font-size:.92em;color:#555;margin-top:6px}
+.alg{background:#fff1d6;border-radius:12px;padding:12px;text-align:center;font:700 1.3em ui-monospace,Menlo,Consolas,monospace}.warn{background:#fdeceb;border-radius:12px;padding:10px 14px}
+table{border-collapse:collapse;margin:10px 0;width:100%}th,td{border:1px solid #e6dcc8;padding:6px 10px;text-align:left;vertical-align:top}th{background:#fff6e5}.io td{width:50%}
+pre{background:#23272e;color:#f3f3f3;padding:12px 14px;border-radius:12px;overflow-x:auto;font:14.5px/1.5 ui-monospace,Menlo,Consolas,monospace}.io pre{background:none;color:inherit;padding:0;margin:0}pre.out,.io pre{tab-size:4}pre.out{background:#f6efe2;color:#2b2b2b;margin-top:0}:not(pre)>code{background:#f6efe2;padding:1px 5px;border-radius:5px}
+details{margin:8px 0;border:1px solid #e6dcc8;border-radius:12px;padding:8px 14px}summary{cursor:pointer;font-weight:700}
+.cta{display:block;background:#a85200;color:#fff;border-radius:14px;padding:14px 18px;text-decoration:none;margin:20px 0}.cta b{display:block;font-size:1.12em}.cta span{font-size:.92em}
+.more{max-width:740px;margin:0 auto 30px;padding:0 22px}footer{text-align:center;color:#6b6b6b;font-size:.85em;padding:0 16px 24px}</style></head>
+<body><div class="top"><a href="../../">🎓 Học cùng Lu lu</a></div><main class="cpp"><h1>Vòng lặp for trong C++ cho người mới</h1>
+<p>Vòng lặp <code>for</code> giúp máy tính làm một việc nhiều lần mà em chỉ cần viết lệnh một lần. Đây là chỗ nhiều bạn mới học C++ hay bối rối nhất, nên bài này đi chậm: đọc từng phần của <code>for</code>, xem máy chạy từng vòng ra sao, rồi tới các mẫu hay dùng, lỗi hay gặp và 3 bài tự luyện. Mọi ví dụ đều đã chạy thật, kết quả in ngay bên dưới.</p>
+<a class="cta" href="../../cpp/#/bai/for"><b>🔁 Học vòng lặp for cùng Lu lu</b><span>Bài giảng ngắn, bài tập chấm tự động, chạy ngay trên trình duyệt</span></a>
+<h2 id="vi-sao">Vì sao cần vòng lặp?</h2>
+<p>Muốn in "Xin chao!" 5 lần, cách đầu tiên ai cũng nghĩ ra là chép lệnh 5 lần. Chương trình đầy đủ trông thế này:</p>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    cout &lt;&lt; &quot;Xin chao!&quot; &lt;&lt; endl;
+    cout &lt;&lt; &quot;Xin chao!&quot; &lt;&lt; endl;
+    cout &lt;&lt; &quot;Xin chao!&quot; &lt;&lt; endl;
+    cout &lt;&lt; &quot;Xin chao!&quot; &lt;&lt; endl;
+    cout &lt;&lt; &quot;Xin chao!&quot; &lt;&lt; endl;
+    return 0;
+}</code></pre><p class="meta">Kết quả chạy:</p><pre class="out">Xin chao!
+Xin chao!
+Xin chao!
+Xin chao!
+Xin chao!</pre>
+<p>Chạy được, nhưng nếu cần in 100 lần thì sao? Với <code>for</code>, chỉ cần 3 dòng, và muốn in bao nhiêu lần thì sửa đúng một con số:</p>
+<pre><code>for (int i = 1; i &lt;= 5; i++) {
+    cout &lt;&lt; &quot;Xin chao!&quot; &lt;&lt; endl;
+}</code></pre><p class="meta">Kết quả chạy:</p><pre class="out">Xin chao!
+Xin chao!
+Xin chao!
+Xin chao!
+Xin chao!</pre>
+<p>Từ đây trở đi, bài chỉ ghi phần lệnh bên trong <code>main()</code>. Khi chạy thử, em đặt chúng vào giữa khung chương trình như ví dụ đầu tiên.</p>
+<h2 id="ba-phan">Ba phần của vòng lặp for</h2>
+<pre><code>for (<b>khởi tạo</b>; <b>điều kiện</b>; <b>bước nhảy</b>) {
+    // thân vòng lặp: các lệnh được làm lại
+}</code></pre>
+<table><tr><th>Phần</th><th>Ví dụ</th><th>Ý nghĩa</th></tr>
+<tr><td>Khởi tạo</td><td><code>int i = 1</code></td><td>Tạo biến đếm i, bắt đầu từ 1. Chỉ làm <b>một lần</b> lúc đầu.</td></tr>
+<tr><td>Điều kiện</td><td><code>i &lt;= 5</code></td><td>Kiểm tra <b>trước mỗi vòng</b>. Còn đúng thì làm thân vòng lặp, sai thì dừng.</td></tr>
+<tr><td>Bước nhảy</td><td><code>i++</code></td><td>Làm <b>sau mỗi vòng</b>. <code>i++</code> nghĩa là tăng i thêm 1.</td></tr></table>
+<p>Đọc thành lời: "bắt đầu với i bằng 1; còn i nhỏ hơn hoặc bằng 5 thì làm; làm xong mỗi lần thì tăng i lên 1". Ba phần cách nhau bằng <b>dấu chấm phẩy</b>, không phải dấu phẩy.</p>
+<h2 id="tung-vong">Máy chạy từng vòng như thế nào?</h2>
+<p>Biến i dùng được bên trong thân vòng lặp. Thử in nó ra:</p>
+<pre><code>for (int i = 1; i &lt;= 3; i++) {
+    cout &lt;&lt; &quot;Lan thu &quot; &lt;&lt; i &lt;&lt; endl;
+}</code></pre><p class="meta">Kết quả chạy:</p><pre class="out">Lan thu 1
+Lan thu 2
+Lan thu 3</pre>
+<table><tr><th>Bước</th><th>i</th><th>Kiểm tra i &lt;= 3</th><th>Làm gì</th></tr>
+<tr><td>1</td><td>1</td><td>đúng</td><td>in "Lan thu 1", rồi i++</td></tr>
+<tr><td>2</td><td>2</td><td>đúng</td><td>in "Lan thu 2", rồi i++</td></tr>
+<tr><td>3</td><td>3</td><td>đúng</td><td>in "Lan thu 3", rồi i++</td></tr>
+<tr><td>4</td><td>4</td><td><b>sai</b></td><td>dừng, chạy tiếp lệnh sau vòng lặp</td></tr></table>
+<p>Để ý bước 4: điều kiện được kiểm tra <b>4 lần</b> nhưng thân vòng lặp chỉ chạy 3 lần. Muốn tự xem cảnh này, dán code vào <a href="../../cpp/#/soi">trang Soi từng bước</a> và bấm ▶ từng lệnh.</p>
+<h2 id="mau">Các mẫu vòng lặp hay dùng</h2>
+<h3>Đếm lùi</h3><p>Bắt đầu từ số lớn, điều kiện dùng <code>&gt;=</code>, bước nhảy <code>i--</code> (giảm 1):</p>
+<pre><code>for (int i = 5; i &gt;= 1; i--) {
+    cout &lt;&lt; i &lt;&lt; &quot;... &quot;;
+}
+cout &lt;&lt; &quot;Phong!&quot; &lt;&lt; endl;</code></pre><p class="meta">Kết quả chạy:</p><pre class="out">5... 4... 3... 2... 1... Phong!</pre>
+<h3>Nhảy 2 bước một lần</h3><p><code>i += 2</code> nghĩa là tăng i thêm 2. Ví dụ in các số chẵn từ 2 tới 20:</p>
+<pre><code>for (int i = 2; i &lt;= 20; i += 2) {
+    cout &lt;&lt; i &lt;&lt; &quot; &quot;;
+}
+cout &lt;&lt; endl;</code></pre><p class="meta">Kết quả chạy:</p><pre class="out">2 4 6 8 10 12 14 16 18 20</pre>
+<h3>Cộng dồn</h3><p>Biến <code>tong</code> bắt đầu từ 0, mỗi vòng cộng thêm i. Đây là mẫu quan trọng nhất, dùng trong rất nhiều bài tập:</p>
+<pre><code>int n, tong = 0;
+cin &gt;&gt; n;
+for (int i = 1; i &lt;= n; i++) {
+    tong += i;
+}
+cout &lt;&lt; &quot;Tong = &quot; &lt;&lt; tong &lt;&lt; endl;</code></pre><p class="meta">Nhập vào: <code>100</code></p><p class="meta">Kết quả chạy:</p><pre class="out">Tong = 5050</pre>
+<p class="warn"><b>Nhớ:</b> phải gán <code>tong = 0</code> trước vòng lặp. Quên thì biến chứa một số rác và kết quả sai.</p>
+<h3>Vòng lặp lồng nhau</h3><p>Đặt một vòng lặp bên trong vòng lặp khác. Vòng ngoài chọn hàng, vòng trong in các dấu sao của hàng đó. Hàng thứ mấy thì có bấy nhiêu sao:</p>
+<pre><code>int n;
+cin &gt;&gt; n;
+for (int hang = 1; hang &lt;= n; hang++) {
+    for (int cot = 1; cot &lt;= hang; cot++) {
+        cout &lt;&lt; &quot;*&quot;;
+    }
+    cout &lt;&lt; endl;
+}</code></pre><p class="meta">Nhập vào: <code>4</code></p><p class="meta">Kết quả chạy:</p><pre class="out">*
+**
+***
+****</pre>
+<h2 id="break-continue">break và continue</h2>
+<p><code>break</code> thoát hẳn khỏi vòng lặp. Ví dụ tìm số đầu tiên lớn hơn n chia hết cho 7. Phần điều kiện để trống nghĩa là "lặp mãi", nên bắt buộc phải có <code>break</code>:</p>
+<pre><code>int n;
+cin &gt;&gt; n;
+for (int i = n + 1; ; i++) {
+    if (i % 7 == 0) {
+        cout &lt;&lt; i &lt;&lt; endl;
+        break;
+    }
+}</code></pre><p class="meta">Nhập vào: <code>50</code></p><p class="meta">Kết quả chạy:</p><pre class="out">56</pre>
+<p><code>continue</code> bỏ qua phần còn lại của vòng này và sang vòng sau. Ví dụ in từ 1 tới 10 nhưng bỏ các số chia hết cho 3:</p>
+<pre><code>for (int i = 1; i &lt;= 10; i++) {
+    if (i % 3 == 0) continue;
+    cout &lt;&lt; i &lt;&lt; &quot; &quot;;
+}
+cout &lt;&lt; endl;</code></pre><p class="meta">Kết quả chạy:</p><pre class="out">1 2 4 5 7 8 10</pre>
+<h2 id="for-while">Khi nào dùng for, khi nào dùng while?</h2>
+<ul><li>Biết trước <b>số lần lặp</b> (in 10 dòng, duyệt từ 1 tới n, duyệt mảng): dùng <code>for</code>.</li>
+<li>Lặp <b>tới khi có chuyện gì đó xảy ra</b> (tới khi số về 0, tới khi người dùng nhập đúng): dùng <code>while</code>. Ví dụ bài tính tổng các chữ số trong <a href="../bai-tap-cpp-co-ban/#bai-7">12 bài tập C++ cơ bản</a>.</li></ul>
+<h2 id="loi">5 lỗi hay gặp với vòng lặp for</h2>
+<ol><li><b>Dấu chấm phẩy ngay sau dấu ngoặc:</b> <code>for (int i = 1; i &lt;= 5; i++);</code>. Dấu <code>;</code> đó làm vòng lặp có thân rỗng, khối lệnh phía sau chỉ chạy một lần.</li>
+<li><b>Lặp mãi không dừng:</b> viết <code>i--</code> trong khi đang đếm lên, hoặc điều kiện không bao giờ sai. Chương trình treo, phải tắt đi.</li>
+<li><b>Lệch một vòng:</b> <code>i &lt; 5</code> chạy 4 lần nếu bắt đầu từ 1, còn <code>i &lt;= 5</code> chạy 5 lần. Với mảng n phần tử, bắt đầu từ 0 thì dùng <code>i &lt; n</code>.</li>
+<li><b>Dùng i ở ngoài vòng lặp:</b> biến khai báo trong <code>for (int i = ...)</code> chỉ sống bên trong vòng lặp. Ra ngoài dùng là bị báo lỗi.</li>
+<li><b>Dùng dấu phẩy thay dấu chấm phẩy:</b> <code>for (int i = 1, i &lt;= 5, i++)</code> là sai. Phải là <code>;</code>.</li></ol>
+<h2 id="tu-luyen">3 bài tự luyện</h2>
+<p>Tự làm trước rồi mới mở lời giải. Có thể chạy thử ngay trên <a href="../../cpp/#/soi">trang Soi từng bước</a>.</p>
+<h3 id="tu-luyen-1">Bài 1</h3><p>Nhập n. In bình phương của các số từ 1 tới n trên một dòng.</p><table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>5</pre></td><td><pre>1 4 9 16 25</pre></td></tr></table><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    for (int i = 1; i &lt;= n; i++) {
+        cout &lt;&lt; i * i &lt;&lt; &quot; &quot;;
+    }
+    cout &lt;&lt; endl;
+    return 0;
+}</code></pre></details>
+<h3 id="tu-luyen-2">Bài 2</h3><p>Nhập n (không quá 20). In n giai thừa: 1 × 2 × 3 × ... × n. Gợi ý: giống cộng dồn, nhưng biến bắt đầu từ 1 và dùng phép nhân. Dùng kiểu <code>long long</code> vì kết quả lớn rất nhanh.</p><table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>5</pre></td><td><pre>120</pre></td></tr></table><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    long long gt = 1;
+    for (int i = 2; i &lt;= n; i++) {
+        gt *= i;
+    }
+    cout &lt;&lt; gt &lt;&lt; endl;
+    return 0;
+}</code></pre></details>
+<h3 id="tu-luyen-3">Bài 3</h3><p>Nhập n. In bảng nhân n hàng n cột, các số cách nhau bằng dấu tab <code>&#92;t</code>. Gợi ý: hai vòng lặp lồng nhau, ô ở hàng h cột c là h × c.</p><table class="io"><tr><th>Nhập vào</th><th>In ra</th></tr><tr><td><pre>4</pre></td><td><pre>1	2	3	4	
+2	4	6	8	
+3	6	9	12	
+4	8	12	16</pre></td></tr></table><details><summary>✅ Lời giải</summary><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    for (int hang = 1; hang &lt;= n; hang++) {
+        for (int cot = 1; cot &lt;= n; cot++) {
+            cout &lt;&lt; hang * cot &lt;&lt; &quot;\t&quot;;
+        }
+        cout &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details>
+<p>Muốn luyện thêm? Xem <a href="../bai-tap-cpp-co-ban/">12 bài tập C++ cơ bản có lời giải</a>, có 4 bài về vòng lặp.</p>
+<a class="cta" href="../../cpp/"><b>🤖 Vào học C++ cùng Lu lu</b><span>Miễn phí, không cần tài khoản</span></a>
+</main>
+<div class="more"><h2>Bài viết khác</h2><ul><li><a href="../cach-giai-rubik-3x3/">🧊 Cách giải Rubik 3x3 cho người mới: 7 bước có hình</a></li><li><a href="../luat-co-vua-cho-tre-em/">♞ Luật cờ vua cho trẻ em: cách đi quân và chiếu hết</a></li><li><a href="../bai-tap-cpp-co-ban/">🤖 12 bài tập C++ cơ bản có lời giải</a></li></ul></div><footer>Học cùng Lu lu: web học miễn phí cho trẻ em</footer></body></html>
