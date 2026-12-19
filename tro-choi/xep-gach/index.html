@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Brick Tower – xếp tháp gạch</title>
 <meta name="description" content="Brick Tower: trò chơi xếp tháp gạch một chạm. Thả viên gạch đúng hàng núm để tháp cao mãi. Chơi miễn phí trên điện thoại và máy tính.">
-<link rel="canonical" href="https://phucpd85.github.io/hoc-cung-lulu/tro-choi/xep-gach/"><meta property="og:title" content="Xếp tháp gạch — trò chơi một chạm"><meta property="og:url" content="https://phucpd85.github.io/hoc-cung-lulu/tro-choi/xep-gach/"><meta property="og:image" content="https://phucpd85.github.io/hoc-cung-lulu/og/home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://phucpd85.github.io/hoc-cung-lulu/tro-choi/xep-gach/"><meta property="og:title" content="Xếp tháp gạch — trò chơi một chạm"><meta property="og:url" content="https://phucpd85.github.io/hoc-cung-lulu/tro-choi/xep-gach/"><meta property="og:image" content="https://phucpd85.github.io/hoc-cung-lulu/og/xep-gach.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#7ec8f0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect y=%225%22 width=%2216%22 height=%2210%22 rx=%221%22 fill=%22%23d01012%22/%3E%3Crect x=%222%22 y=%222%22 width=%224%22 height=%223%22 fill=%22%23d01012%22/%3E%3Crect x=%2210%22 y=%222%22 width=%224%22 height=%223%22 fill=%22%23d01012%22/%3E%3C/svg%3E">
 <style>
@@ -40,8 +40,9 @@ function resize() {
 addEventListener('resize', resize); resize();
 
 // ---------- âm thanh: tự tổng hợp, không cần tệp
-let ac;
+let ac, muted = localStorage.getItem('bt_mute') === '1';
 function snd(f, d = 0.08, type = 'square', v = 0.06, slide = 0) {
+  if (muted || document.hidden) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
@@ -50,6 +51,11 @@ function snd(f, d = 0.08, type = 'square', v = 0.06, slide = 0) {
     o.connect(g).connect(ac.destination); o.start(n); o.stop(n + d);
   } catch (e) {}
 }
+
+// rung ngắn trên điện thoại (bỏ qua nếu tắt tiếng hoặc máy không hỗ trợ)
+function buzz(p) { if (!muted && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
+function toggleMute() { muted = !muted; localStorage.setItem('bt_mute', muted ? '1' : '0'); if (!muted) snd(660, 0.08, 'triangle', 0.07); }
+const muteBtn = () => { const s = Math.max(40, S * 2); return { x: W - s - 10, y: 10, s }; };
 
 // ---------- logic
 function newGame() {
@@ -60,7 +66,7 @@ function newGame() {
 function topB() { return bricks[bricks.length - 1]; }
 function spawn() {
   const tp = topB(), level = bricks.length - 1;
-  const speed = Math.min(5 + level * 0.32, 17);              // núm/giây, tăng dần
+  const speed = Math.min(4.5 + level * 0.25, 13);            // núm/giây, tăng dần (13 núm/s: cửa sổ khớp ~77ms)
   const fromLeft = level % 2 === 0;
   cur = { w: tp.w, x: fromLeft ? -tp.w : FIELD, y: tp.y + BH, dir: fromLeft ? 1 : -1, speed, c: COLORS[level % COLORS.length], fall: 0 };
   if (level >= 30 && level % 5 === 0) cur.c = '#ffd700';     // viên vàng mỗi 5 tầng sau tầng 30
@@ -78,17 +84,17 @@ function drop() {
   if (!perfect) {                                            // phần thò ra rơi xuống
     if (sx < L) debris.push({ x: sx, y: cur.y, w: L - sx, c: cur.c, vx: -1.5, vy: 0, a: 0, va: -2.5 });
     if (sx + cur.w > R) debris.push({ x: R, y: cur.y, w: sx + cur.w - R, c: cur.c, vx: 1.5, vy: 0, a: 0, va: 2.5 });
-    pops = []; combo = 0; snd(220, 0.12, 'square', 0.05, 0.6);
+    pops = []; combo = 0; snd(220, 0.12, 'square', 0.05, 0.6); buzz(40);
   } else {
     combo++; snd(440 * Math.pow(1.122, Math.min(combo, 12)), 0.12, 'triangle', 0.09);
     pops = pops.filter((p) => p.big && p.t < 0.3);
     pops.push({ x: L + (R - L) / 2, y: cur.y + BH, txt: combo > 1 ? `${T.perfect} ×${combo}` : T.perfect, t: 0 });
-    burst(L + (R - L) / 2, cur.y + BH, cur.c, 10);
+    burst(L + (R - L) / 2, cur.y + BH, cur.c, 10); buzz(12);
   }
   let nw = R - L, nx = L;
   if (perfect && combo > 0 && combo % 4 === 0 && nw < MAX_W) {   // 4 lần khớp liên tiếp → dài thêm 1 núm
     nw += 1; if (nx + nw > FIELD) nx -= 1;
-    pops.push({ x: nx + nw / 2, y: cur.y + BH * 2.2, txt: T.grow, t: 0, big: true }); snd(660, 0.25, 'sine', 0.08, 2);
+    pops.push({ x: nx + nw / 2, y: cur.y + BH * 2.2, txt: T.grow, t: 0, big: true }); snd(660, 0.25, 'sine', 0.08, 2); buzz([15, 40, 15]);
   }
   bricks.push({ x: nx, w: nw, y: cur.y, c: cur.c, land: 1 });
   score = bricks.length - 1; shake = perfect ? 0 : 0.25;
@@ -96,7 +102,7 @@ function drop() {
   spawn();
 }
 function gameOver() {
-  state = 'over'; shake = 0.6; snd(150, 0.5, 'sawtooth', 0.06, 0.3); overAt = performance.now();
+  state = 'over'; shake = 0.6; snd(150, 0.5, 'sawtooth', 0.06, 0.3); buzz([60, 50, 120]); overAt = performance.now();
 }
 let overAt = 0;
 function burst(x, y, c, n) { for (let i = 0; i < n; i++) parts.push({ x, y, vx: (Math.random() - .5) * 8, vy: Math.random() * 6 + 2, c, life: 1 }); }
@@ -196,11 +202,13 @@ function draw() {
 
   // giao diện
   const safeTop = 18;
-  if (state !== 'menu') {
+  if (state !== 'menu' && state !== 'cover') {
     text(String(score), W / 2, safeTop + S * 1.3, S * 2.2);
     text(`${T.best}: ${best}`, W / 2, safeTop + S * 2.9, S * 0.6, '#fff');
   }
-  if (state === 'menu') {
+  if (state !== 'cover') drawMute();
+  if (state === 'menu' || state === 'cover') {
+    if (state === 'cover') { text(T.title, W / 2, H * 0.16, Math.min(S * 2.2, W / 8), '#ffd700'); return; }
     text(T.title, W / 2, H * 0.28, Math.min(S * 1.7, W / 9), '#ffd700');
     if (best) text(`${T.best}: ${best} ${T.floors}`, W / 2, H * 0.28 + S * 1.8, S * 0.7);
     { cx.globalAlpha = 0.55 + 0.45 * Math.sin(performance.now() / 260); text(T.start, W / 2, H * 0.62, S * 0.85); cx.globalAlpha = 1; }
@@ -215,6 +223,17 @@ function draw() {
   }
 }
 
+function drawMute() {
+  const { x, y, s } = muteBtn(), k = s / 40;
+  cx.save(); cx.globalAlpha = 0.85; cx.fillStyle = 'rgba(0,0,0,.28)'; roundRect(x, y, s, s, s * 0.25); cx.fill();
+  cx.translate(x, y); cx.scale(k, k); cx.fillStyle = '#fff'; cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.lineCap = 'round';
+  cx.beginPath(); cx.moveTo(9, 16); cx.lineTo(15, 16); cx.lineTo(22, 10); cx.lineTo(22, 30); cx.lineTo(15, 24); cx.lineTo(9, 24); cx.closePath(); cx.fill();
+  cx.beginPath();
+  if (muted) { cx.moveTo(26, 15); cx.lineTo(34, 25); cx.moveTo(34, 15); cx.lineTo(26, 25); }
+  else { cx.arc(23, 20, 6, -0.9, 0.9); cx.moveTo(27.5, 10.5); cx.arc(23, 20, 11, -0.9, 0.9); }
+  cx.stroke(); cx.restore();
+}
+
 // ---------- vòng lặp + điều khiển
 let last = performance.now();
 function frame(now) {
@@ -223,14 +242,16 @@ function frame(now) {
 }
 function press(e) {
   if (e) e.preventDefault();
+  if (e && e.type === 'pointerdown') { const b = muteBtn(); if (e.clientX >= b.x - 6 && e.clientY <= b.y + b.s + 6) { toggleMute(); return; } }
   if (state === 'menu') { snd(523, 0.1, 'triangle', 0.08); newGame(); }
   else if (state === 'play') drop();
   else if (state === 'over' && performance.now() - overAt > 700) newGame();
 }
 cv.addEventListener('pointerdown', press);
-addEventListener('keydown', (e) => { if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowDown') { if (!e.repeat) press(e); } });
+document.addEventListener('visibilitychange', () => { if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); });
+addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat) { toggleMute(); return; } if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowDown') { if (!e.repeat) press(e); } });
 // trang thử nghiệm tự động dùng: window.__bt
-window.__bt = { get state() { return state; }, get score() { return score; }, get cur() { return cur; }, top: topB, drop, newGame, press };
+window.__bt = { get state() { return state; }, get muted() { return muted; }, cover() { state = 'cover'; cur = null; pops = []; parts = []; }, get score() { return score; }, get cur() { return cur; }, top: topB, drop, newGame, press };
 bricks = [{ x: (FIELD - START_W) / 2, w: START_W, y: 0, c: '#237841', base: true }];
 requestAnimationFrame(frame);
 </script>
