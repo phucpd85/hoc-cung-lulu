@@ -1,6 +1,7 @@
 // Xoay Rubik cùng Lu lu — bài học 7 bước, sân tập, giải khối của em
 import { CubeState, Cube3D, parseAlg, invertAlg, COLORS, CNAME, ORDER } from './cube.js';
 import { LESSONS, MOVE_VI, GOALS } from './lessons.js';
+import { mountHero, reveal, countUp, miniCube } from './hero.js';
 
 const $ = (s, r = document) => r.querySelector(s), main = $('#main');
 const KEY = 'lulu-rubik-v1', S = Object.assign({ done: {}, best: null }, JSON.parse(localStorage.getItem(KEY) || '{}'));
@@ -25,19 +26,41 @@ window.addEventListener('hashchange', route);
 function route() {
   keyHandler = null; C?.stop();
   const h = location.hash.slice(2).split('/');
+  document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === ({ l: 'home' }[h[0]] || h[0] || 'home')));
+  window.scrollTo(0, 0); header();
   if (h[0] === 'l') return lessonPage(h[1]);
   if (h[0] === 'play') return playPage();
   if (h[0] === 'scan') return scanPage();
   return homePage();
 }
 
+function header() { const n = LESSONS.filter((l) => S.done[l.id]).length, a = $('#hdone'), b = $('#hbest'); if (a) a.textContent = `✅ ${n}/${LESSONS.length}`; if (b) b.textContent = S.best ? '⏱ ' + (S.best / 1000).toFixed(1) + 's' : '⏱ –'; }
+const STK = ['#009b48', '#b71234', '#0046ad', '#ff5800', '#ffd500', '#ffffff'];
 function homePage() {
-  const n = LESSONS.filter((l) => S.done[l.id]).length;
-  main.innerHTML = `<div class="hero"><div class="big">🧊</div><div><h1>Xoay Rubik cùng Lu lu</h1><p>Học giải khối Rubik 3×3 bằng <b>phương pháp 7 bước</b> cho người mới – xem từng nước trên khối 3D, rồi tự tay xoay. Đã học ${n}/${LESSONS.length} bài.</p></div></div>
-  <h2>📚 Bài học</h2><div class="grid">${LESSONS.map((l, i) => `<a class="card lesson" href="#/l/${l.id}"><div class="em">${l.icon}</div><div class="n">Bài ${i + 1}</div><h3>${l.title}</h3>${S.done[l.id] ? '<div class="done">✅ Đã học</div>' : ''}</a>`).join('')}</div>
-  <h2>🎮 Luyện tập</h2><div class="grid">
-    <a class="card lesson" href="#/play"><div class="em">🎮</div><h3>Sân tập</h3><div class="cnt">Xáo trộn, bấm giờ, tự giải – bí thì bấm "Giải giúp".${S.best ? ` Kỷ lục: <b>${fmtT(S.best)}</b>` : ''}</div></a>
-    <a class="card lesson" href="#/scan"><div class="em">🎨</div><h3>Giải khối Rubik của em</h3><div class="cnt">Tô màu theo khối Rubik thật đang cầm trên tay, Lu lu chỉ từng nước để giải.</div></a></div>`;
+  const n = LESSONS.filter((l) => S.done[l.id]).length, all = LESSONS.length, nx = LESSONS.find((l) => !S.done[l.id]), full = n >= all;
+  // mặt Rubik tiến độ: mỗi bài xong 1 ô về màu xanh lá; ô chưa xong mang màu lộn xộn
+  const mix = ['#b71234', '#ffd500', '#0046ad', '#ff5800', '#ffffff', '#b71234', '#0046ad', '#ffd500', '#ff5800'];
+  const face = [...Array(9)].map((_, i) => `<b class="${i < n ? 'ok' : ''}" style="--c:${i < n ? '#009b48' : mix[i]};--k:${i}"></b>`).join('');
+  main.innerHTML = `<section class="hero3"><div class="hbg" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => miniCube('fc fc' + i)).join('')}</div>
+   <div class="htext">
+    <div class="eyebrow rv">🧊 Rubik 3×3 cho người mới · ${all} bài · 7 bước</div>
+    <h1 class="display rv" style="--d:.06s"><span class="grad">Xoay Rubik</span><br>cùng <span class="mascot"><span class="grad2">Lu lu</span><i>🤖</i></span></h1>
+    <p class="lead rv" style="--d:.12s">Học giải khối Rubik bằng <b>phương pháp 7 bước</b> – xem từng nước trên khối 3D, rồi tự tay xoay. Bí thì Lu lu giải giúp cả khối Rubik thật của em.</p>
+    <div class="cta rv" style="--d:.18s">${nx ? `<a class="btn hot big" href="#/l/${nx.id}">▶ ${n ? 'Học tiếp' : 'Bắt đầu học'}: ${/^Bước \d+/.test(nx.title) ? nx.title.match(/^Bước \d+/)[0] : nx.title}</a>` : `<a class="btn hot big" href="#/play">🏆 Đã học hết – ra sân tập!</a>`}<a class="btn soft big" href="#/play">🎮 Sân tập</a></div>
+    <div class="facetrack rv" style="--d:.24s"><div class="ft-face ${full ? 'full' : ''}">${face}</div>
+      <div><div class="pt-lbl">${full ? '🎉 Mặt Rubik của em đã <b>hoàn chỉnh</b>!' : `Mỗi bài học xong, một ô về đúng màu: <b>${n}/9</b> ô. Học hết để hoàn thành mặt Rubik!`}</div>
+      <div class="pt-stats"><span><b data-count="${n}">0</b>/${all} bài</span><span>⏱ kỷ lục <b>${S.best ? fmtT(S.best) : '–'}</b></span></div></div></div>
+   </div>
+   <div class="hboard rv" style="--d:.1s" id="heroCube"></div>
+  </section>
+  <section class="fan fan3">
+    <a class="fcard f1 rv" href="#/l/${(nx || LESSONS[0]).id}"><span class="no">01</span><span class="ic">📚</span>${miniCube('big-ic')}<small>${n}/${all} bài đã học</small><h3>Bài học 7 bước</h3><p>Từ dấu cộng trắng tới xoay góc vàng – có khối 3D minh hoạ từng nước.</p></a>
+    <a class="fcard f2 rv" style="--d:.08s" href="#/play"><span class="no">02</span><span class="ic">🎮</span>${miniCube('big-ic')}<small>${S.best ? 'Kỷ lục ' + fmtT(S.best) : 'Bấm giờ'}</small><h3>Sân tập</h3><p>Xáo trộn, bấm giờ, tự giải. Bí thì bấm "Giải giúp".</p></a>
+    <a class="fcard f3 rv" style="--d:.16s" href="#/scan"><span class="no">03</span><span class="ic">🎨</span>${miniCube('big-ic')}<small>Khối thật trên tay</small><h3>Giải khối của em</h3><p>Tô màu theo khối thật, Lu lu chỉ từng nước để giải.</p></a>
+  </section>
+  <section class="lvpanel rv"><div class="stkstrip" aria-hidden="true"></div><div class="lvhead">${miniCube('lvcube')}<div class="lvt"><div class="kicker">Hành trình ${all} bài</div><h2>Bài học</h2><p class="sub">2 bài làm quen + 7 bước giải · ${n}/${all} bài đã xong</p></div></div>
+  <div class="grid path">${LESSONS.map((l, i) => `<a class="card lesson rv ${S.done[l.id] ? 'isdone' : ''} ${nx === l ? 'isnext' : ''}" style="--d:${(i % 4) * 0.05}s;--c:${STK[i % 6]}" href="#/l/${l.id}"><span class="stk">${i < 2 ? '★' : i - 1}</span><div class="em">${l.icon}</div><div class="n">${i < 2 ? 'Làm quen' : 'Bước ' + (i - 1)}</div><h3>${l.title.replace(/^Bước \d+: /, '')}</h3>${S.done[l.id] ? '<div class="done">✅ Đã học</div>' : nx === l ? '<div class="nexttag">▶ Học tiếp</div>' : ''}</a>`).join('')}</div></section>`;
+  mountHero($('#heroCube')); reveal(main); countUp(main);
 }
 const fmtT = (ms) => (ms / 1000).toFixed(1) + ' giây';
 

@@ -6,6 +6,7 @@ import { playPage } from './play.js';
 import { OPT_COLORS } from './quizart.js';
 import { OPENINGS, OP_GROUPS, openingById } from './openings.js';
 import { giftPage, parentPage, earned, spent } from './extra.js';
+import { mountHero, reveal, countUp } from './hero.js';
 import { bestMove, analyse, scoreOf } from './engine.js';
 import { narrate, outcome, evalWord, sayMove } from './explain.js';
 import { loadTB, bestWhite, sqIdx, sqName } from './tb.js';
@@ -55,6 +56,8 @@ function speak(html) {
 window.addEventListener('hashchange', route);
 function route() {
   const h = location.hash.slice(2).split('/');
+  document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === (h[0] || 'home')));
+  window.scrollTo(0, 0);
   if (h[0] === 'c') return chapterPage(+h[1]);
   if (h[0] === 'l') return lessonPage(h[1]);
   if (h[0] === 'me') return mePage();
@@ -82,25 +85,46 @@ function header() {
 function homePage() {
   header();
   if (!S.name) { const n = prompt('Chào em! Mình là Lu lu 🤖. Em tên là gì?'); if (n) { S.name = n.trim().slice(0, 30); save(); } }
-  let h = `<div class="hero"><div class="big">🤖</div><div><h1>Cờ vua cùng Lu lu</h1><p>${S.name ? 'Chào <b>' + esc(S.name) + '</b>! ' : ''}Học cờ vua từ con số 0 – từng bước nhỏ, vừa học vừa chơi.</p></div></div>`;
-  h += `<div class="twocards"><a class="card playcard" href="#/daily"><span class="em">🧩</span><div><b>Đố mỗi ngày</b> – 5 bài đố từ ván cờ thật ${S.daily && S.daily.date === today() && S.daily.done ? '✅ đã xong hôm nay' : '· chưa giải hôm nay'}<br><small>Điểm giải đố: ${puzzleRating()} · nên học xong chương 4 trước</small></div></a>`;
-  h += `<a class="card playcard" href="#/play"><span class="em">🤖</span><div><b>Chơi cờ với máy</b> – 8 cấp từ Gà con 🐣 tới Rồng 🐉, hoặc 2 người cùng máy. Sau ván Lu lu chỉ ra nước sai cho em.</div></a></div>`;
-  h += `<a class="card playcard" href="#/mid"><span class="em">🧠</span><div><b>Phòng luyện tập</b> – khai cuộc, trung cuộc, chiếu hết, tàn cuộc từ ván cờ thật; Lu lu phân tích cụ thể từng nước đúng và nước sai.</div></a>`;
-  h += `<a class="card playcard" href="#/op"><span class="em">📚</span><div><b>Thư viện khai cuộc</b> – ${OPENINGS.length} khai cuộc, mỗi cái kèm phân tích các lỗi sai kinh điển và hậu quả của chúng.</div></a>`;
+  const nextL = LESSONS.find((l) => !isDone(l.id) && lessonUnlocked(l)), dailyDone = S.daily && S.daily.date === today() && S.daily.done;
+  const allN = LESSONS.length, dn = LESSONS.filter((l) => isDone(l.id)).length;
+  const step = dn >= allN ? 7 : Math.min(6, Math.floor((dn / allN) * 7)), queen = dn >= allN;
+  let h = `<section class="hero3"><div class="hbg" aria-hidden="true">${['wN', 'bQ', 'wR', 'bP', 'wB', 'bN'].map((p, i) => `<img src="pieces/${p}.svg" class="fp fp${i}" alt="">`).join('')}</div>
+   <div class="htext">
+    <div class="eyebrow rv">♞ Học cờ vua từ con số 0 · ${allN} bài học</div>
+    <h1 class="display rv" style="--d:.06s"><span class="grad">Cờ vua</span><br>cùng <span class="mascot"><span class="grad2">Lu lu</span><i>🤖</i></span></h1>
+    <p class="lead rv" style="--d:.12s">${S.name ? 'Chào <b>' + esc(S.name) + '</b>! ' : ''}Từ cách quân đi tới chiếu hết và tàn cuộc – từng bước nhỏ, vừa học vừa chơi, có Lu lu giải thích từng nước.</p>
+    <div class="cta rv" style="--d:.18s">${nextL ? `<a class="btn hot big" href="#/l/${nextL.id}">▶ ${dn ? 'Học tiếp' : 'Bắt đầu học'}: ${esc(nextL.title)}</a>` : `<a class="btn hot big" href="#/play">🏆 Đã học hết – chơi cờ thôi!</a>`}<a class="btn soft big" href="#/play">♚ Chơi với máy</a></div>
+    <div class="promo-track rv" style="--d:.24s" title="Học hết các bài để Tốt phong thành Hậu">
+      <div class="pt-row">${[...Array(8)].map((_, i) => `<i class="${i < step ? 'past' : ''} ${i % 2 ? 'd' : 'l'}">${i === 7 ? '<span class="crown">👑</span>' : ''}</i>`).join('')}<img class="pt-pawn ${queen ? 'q' : ''}" src="pieces/${queen ? 'wQ' : 'wP'}.svg" style="left:${step * 12.5}%" alt=""></div>
+      <div class="pt-lbl">${queen ? '👑 Tốt của em đã <b>phong Hậu</b>!' : `Tốt của em ở ô <b>${step + 1}/8</b> – học hết bài sẽ <b>phong Hậu</b> 👑`}</div>
+      <div class="pt-stats"><span><b data-count="${dn}">0</b>/${allN} bài</span><span>⭐ <b data-count="${totalStars()}">0</b> sao</span><span>🔥 <b data-count="${streak()}">0</b> ngày</span><span>🧩 <b data-count="${puzzleRating()}">0</b> điểm đố</span></div>
+    </div>
+   </div>
+   <div class="hboard rv" style="--d:.1s" id="heroBoard"></div>
+  </section>
+  <section class="fan">
+    <a class="fcard f1 rv" style="--d:0s" href="#/daily"><span class="no">01</span><span class="ic">🧩</span><img class="big-ic" src="pieces/wP.svg" alt=""><small>${dailyDone ? 'Đã xong hôm nay ✅' : 'Mỗi ngày 5 bài'}</small><h3>Đố mỗi ngày</h3><p>Bài đố từ ván cờ thật, vừa sức em · điểm đố ${puzzleRating()}.</p></a>
+    <a class="fcard f2 rv" style="--d:.08s" href="#/play"><span class="no">02</span><span class="ic">🤖</span><img class="big-ic" src="pieces/wK.svg" alt=""><small>8 cấp độ</small><h3>Chơi với máy</h3><p>Từ Gà con 🐣 tới Rồng 🐉. Sau ván, Lu lu chỉ ra nước sai.</p></a>
+    <a class="fcard f3 rv" style="--d:.16s" href="#/mid"><span class="no">03</span><span class="ic">🧠</span><img class="big-ic" src="pieces/bN.svg" alt=""><small>Phân tích từng nước</small><h3>Phòng luyện tập</h3><p>Khai cuộc, trung cuộc, chiếu hết, tàn cuộc từ ván thật.</p></a>
+    <a class="fcard f4 rv" style="--d:.24s" href="#/op"><span class="no">04</span><span class="ic">📚</span><img class="big-ic" src="pieces/wR.svg" alt=""><small>${OPENINGS.length} khai cuộc</small><h3>Thư viện khai cuộc</h3><p>Kèm các lỗi sai kinh điển và hậu quả của chúng.</p></a>
+  </section>`;
   const fresh = !Object.keys(S.done).length && !Object.keys(S.skip || {}).length;
   h += fresh ? `<a class="card placecard" href="#/place"><span class="em">🚀</span><div><b>Em đã biết chơi cờ rồi?</b> Làm <b>bài kiểm tra xếp lớp</b> (khoảng 5 phút) để bỏ qua các bài dễ và bắt đầu ở đúng trình độ.</div></a>` : `<p class="placelink"><a href="#/place">🚀 Kiểm tra xếp lớp</a> · trong mỗi chương cũng có nút ⏭️ kiểm tra để bỏ qua chương đã biết</p>`;
   let firstLock = 0;
   for (const lv of LEVELS) {
-    const got = (S.belts || {})[lv.id], ready = levelDone(lv.id);
-    h += `<h2 style="color:${lv.color}">Cấp ${lv.id}: ${lv.name} <small>${lv.belt}</small> ${got ? `<span class="belt got">${BELT[lv.id].icon} ${BELT[lv.id].name}</span>` : `<a class="belt ${ready ? '' : 'lock'}" href="#/exam/${lv.id}">🥋 Thi ${BELT[lv.id].name}${ready ? '' : ' 🔒'}</a>`}</h2><div class="grid">`;
-    for (const c of CHAPTERS.filter((c) => c.lv === lv.id)) {
+    const got = (S.belts || {})[lv.id], ready = levelDone(lv.id), lch = CHAPTERS.filter((c) => c.lv === lv.id), lls = lch.flatMap((c) => chLessons(c.n)), ldn = lls.filter((l) => isDone(l.id)).length;
+    const lvPiece = { 1: 'P', 2: 'N', 3: 'Q' }[lv.id] || 'K';
+    h += `<section class="lvpanel rv" style="--lv:${lv.color}"><div class="checker" aria-hidden="true"></div><div class="lvhead"><img class="lvpc" src="pieces/w${lvPiece}.svg" alt=""><div class="lvt"><div class="kicker">Cấp ${lv.id} · ${lv.belt}</div><h2>${lv.name}</h2><p class="sub">${lch.length} chương · ${ldn}/${lls.length} bài đã xong</p></div>
+      ${got ? `<span class="belt got">${BELT[lv.id].icon} ${BELT[lv.id].name}</span>` : `<a class="belt ${ready ? '' : 'lock'}" href="#/exam/${lv.id}">🥋 Thi ${BELT[lv.id].name}${ready ? '' : ' 🔒'}</a>`}</div><div class="grid">`;
+    for (const c of lch) {
       const ls = chLessons(c.n), dn = ls.filter((l) => isDone(l.id)).length, open = chUnlocked(c.n), nextLocked = !open && ls.length && !firstLock && (firstLock = c.n);
-      const st = !ls.length ? '<span class="soon">sắp có</span>' : !open ? (nextLocked ? '🔒 <span class="skipln">⏭️ kiểm tra để mở</span>' : '🔒') : `${dn}/${ls.length} bài ${dn === ls.length ? '✅' : ''}`;
-      h += `<a class="card chap ${open ? '' : nextLocked ? 'locked next' : 'locked'}" ${open ? `href="#/c/${c.n}"` : nextLocked ? `href="#/skip/${c.n}"` : ''}><div class="em">${c.icon}</div><div class="n">Chương ${c.n}</div><h3>${c.title}</h3><div class="prog"><i style="width:${ls.length ? (dn / ls.length) * 100 : 0}%"></i></div><div class="st">${st}</div></a>`;
+      const st = !ls.length ? '<span class="soon">sắp có</span>' : !open ? (nextLocked ? '🔒 <span class="skipln">⏭️ kiểm tra để mở</span>' : '🔒 chưa mở') : `${dn}/${ls.length} bài ${dn === ls.length ? '✅' : ''}`;
+      h += `<a class="card chap rv ${open ? '' : nextLocked ? 'locked next' : 'locked'} ${open && dn === ls.length && ls.length ? 'done' : ''}" style="--d:${(lch.indexOf(c) % 5) * 0.05}s" ${open ? `href="#/c/${c.n}"` : nextLocked ? `href="#/skip/${c.n}"` : ''}><div class="em">${c.icon}</div><div class="n">Chương ${c.n}</div><h3>${c.title}</h3><div class="prog"><i style="width:${ls.length ? (dn / ls.length) * 100 : 0}%"></i></div><div class="st">${st}</div></a>`;
     }
-    h += '</div>';
+    h += '</div></section>';
   }
   main.innerHTML = h;
+  mountHero($('#heroBoard')); reveal(main); countUp(main);
 }
 
 function chapterPage(n) {

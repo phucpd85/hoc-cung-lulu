@@ -105,7 +105,7 @@ export class Cube3D {
       this.root.add(g); this.cubies.push(g);
     }
     this.paint(); this.resize(); new ResizeObserver(() => this.resize()).observe(host);
-    this.drag(); const loop = () => { requestAnimationFrame(loop); this.r.render(this.scene, this.cam); }; loop();
+    this.drag(); const loop = () => { if (host.isConnected) this.live = true; else if (this.live) { this.queue = []; this.r.dispose(); this.r.forceContextLoss?.(); return; } requestAnimationFrame(loop); this.r.render(this.scene, this.cam); }; loop();
   }
   resize() { const w = this.host.clientWidth, h = this.host.clientHeight || w; this.r.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
   paint() { const m = this.state.map(); for (const [k, mesh] of Object.entries(this.stickers)) mesh.material.color.set(COLORS[m[k] || 'X']); }
